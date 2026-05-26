@@ -60,9 +60,14 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const Login = () => {
   const [loginType, setLoginType] = useState<LoginType>("account");
+  const [captchaCode, setCaptchaCode] = useState<string>("");
   const { setUserInfo } = useLoginStore();
   const navigate = useNavigate();
   const onFinish = (values: any) => {
+    if (loginType === "phone" && values.captcha !== captchaCode) {
+      message.error("验证码错误，请重新输入！");
+      return Promise.reject();
+    }
     return delay(1000).then(() => {
       message.success("登录成功🎉🎉🎉");
       const { password, captcha, ...safeUserInfo } = values;
@@ -210,6 +215,7 @@ const Login = () => {
                 },
               ]}
               onGetCaptcha={async () => {
+                setCaptchaCode("1234");
                 message.success("获取验证码成功！验证码为：1234");
               }}
             />

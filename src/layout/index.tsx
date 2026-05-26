@@ -48,7 +48,8 @@ const BasicLayout: React.FC = () => {
   };
 
   const menuItems: MenuProps["items"] = getItems(
-    routes[0].children![0].children.filter((item) => item.path !== "*")
+    routes[0]?.children?.[0]?.children?.filter((item) => item.path !== "*") ||
+      []
   );
 
   const onMenuClick: MenuProps["onClick"] = ({ key }) => {
