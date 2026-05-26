@@ -90,13 +90,13 @@ class HttpClient {
       });
 
       const resData = response.data as IResponse<T>;
+      const businessCode = resData.code ?? response.status;
 
       return {
-        code: resData.code ?? response.status,
+        code: businessCode,
         message: resData.message ?? response.statusText,
         data: (resData.data ?? response.data) as T,
-        success:
-          resData.success ?? (response.status >= 200 && response.status < 300),
+        success: resData.success ?? businessCode === 0,
       };
     } catch (error) {
       return {

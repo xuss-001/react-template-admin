@@ -1,4 +1,4 @@
-// import http from "@utils/request";
+import http from "@utils/request";
 import { faker } from "@faker-js/faker";
 
 export async function getTable() {
@@ -18,7 +18,9 @@ export async function getTable() {
   }));
   return {
     data,
-    code: 200,
+    code: 0,
+    message: "success",
+    success: true,
   };
   // return http.request({ url: "/api/data", method: "GET" });
 }
