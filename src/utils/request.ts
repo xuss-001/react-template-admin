@@ -79,21 +79,36 @@ class HttpClient {
   ): Promise<IResponse<T>> {
     const { url, method = "GET", data, params, headers, timeout } = options;
 
-    const response = await this.instance.request<T>({
-      url,
-      method,
-      data,
-      params,
-      headers,
-      timeout,
-    });
+    try {
+      const response = await this.instance.request<T>({
+        url,
+        method,
+        data,
+        params,
+        headers,
+        timeout,
+      });
 
-    return {
-      code: response.status,
-      message: response.statusText,
-      data: response.data,
-      success: response.status >= 200 && response.status < 300,
-    };
+      const resData = response.data as IResponse<T>;
+
+      return {
+        code: resData.code ?? response.status,
+        message: resData.message ?? response.statusText,
+        data: (resData.data ?? response.data) as T,
+        success:
+          resData.success ?? (response.status >= 200 && response.status < 300),
+      };
+    } catch (error) {
+      return {
+        code: (error as any).response?.status ?? 500,
+        message:
+          (error as any).response?.data?.message ??
+          (error as Error).message ??
+          "请求失败",
+        data: null as unknown as T,
+        success: false,
+      };
+    }
   }
 
   public get<T = unknown>(
