@@ -28,6 +28,9 @@ export function throttle<T extends (...args: any[]) => any>(
 
 export function deepClone<T>(obj: T): T {
   if (obj === null || typeof obj !== "object") return obj;
+  if (obj instanceof Date) return new Date(obj.getTime()) as unknown as T;
+  if (obj instanceof RegExp)
+    return new RegExp(obj.source, obj.flags) as unknown as T;
   if (Array.isArray(obj)) return obj.map((item) => deepClone(item)) as T;
   const cloned = {} as T;
   for (const key in obj) {
@@ -54,13 +57,13 @@ export function formatDate(
   };
   let result = format;
   Object.entries(replacements).forEach(([key, value]) => {
-    result = result.replace(key, value);
+    result = result.replace(new RegExp(key, "g"), value);
   });
   return result;
 }
 
 export function generateId(): string {
-  return `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  return `${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
 }
 
 export function isEmpty(value: unknown): boolean {

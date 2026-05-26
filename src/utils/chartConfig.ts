@@ -12,8 +12,12 @@ export const COMMON_CONFIG = {
   autoFit: true,
 };
 
-export const formatNumber = (value: number | string): string =>
-  `${value}`.replace(/\d{1,3}(?=(\d{3})+$)/g, (s) => `${s},`);
+export const formatNumber = (value: number | string): string => {
+  const str = `${value}`;
+  const [intPart, decPart] = str.split(".");
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+};
 
 export const formatCurrency = (value: number): string =>
   `¥${formatNumber(value.toFixed(2))}`;
