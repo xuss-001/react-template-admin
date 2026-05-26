@@ -66,7 +66,7 @@ const Login = () => {
   const onFinish = (values: any) => {
     if (loginType === "phone" && values.captcha !== captchaCode) {
       message.error("验证码错误，请重新输入！");
-      return Promise.reject();
+      return;
     }
     return delay(1000).then(() => {
       message.success("登录成功🎉🎉🎉");

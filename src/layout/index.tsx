@@ -30,7 +30,8 @@ const BasicLayout: React.FC = () => {
   const {
     token: { colorBgContainer },
   } = theme.useToken();
-  const { isAdmin } = useLoaderData() as any;
+  const loaderData = useLoaderData() as { isAdmin?: boolean } | null;
+  const isAdmin = loaderData?.isAdmin ?? false;
 
   const getItems: any = (children: RouteType[]) => {
     return children.map((item) => {
