@@ -108,8 +108,18 @@ const timelineData = [
 ];
 
 const copyToClipboard = (text: string) => {
-  navigator.clipboard.writeText(text);
-  message.success("复制成功");
+  if (!navigator.clipboard) {
+    message.error("当前浏览器不支持复制功能");
+    return;
+  }
+  navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      message.success("复制成功");
+    })
+    .catch(() => {
+      message.error("复制失败，请检查权限");
+    });
 };
 
 const getStatusTag = (status: string) => {

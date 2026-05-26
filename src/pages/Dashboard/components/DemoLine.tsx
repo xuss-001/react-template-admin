@@ -10,12 +10,19 @@ const DemoLine = () => {
   const [foldLineData, setFoldLineData] = useState([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     fetch(
-      "https://gw.alipayobjects.com/os/bmw-prod/55424a73-7cb8-4f79-b60d-3ab627ac5698.json"
+      "https://gw.alipayobjects.com/os/bmw-prod/55424a73-7cb8-4f79-b60d-3ab627ac5698.json",
+      { signal: controller.signal }
     )
       .then((response) => response.json())
       .then((json) => setFoldLineData(json))
-      .catch((error) => console.log("fetch data failed", error));
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          console.log("fetch data failed", error);
+        }
+      });
+    return () => controller.abort();
   }, []);
 
   const config = {

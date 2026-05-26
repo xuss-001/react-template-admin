@@ -1,4 +1,4 @@
-import React, { ChangeEvent } from "react";
+import React, { ChangeEvent, useCallback, useMemo } from "react";
 import { Avatar, Dropdown, MenuProps, Button, Input, Badge, Space } from "antd";
 import { SkinOutlined, BellOutlined } from "@ant-design/icons";
 import { useLoginStore, useGlobalStore } from "@stores/index";
@@ -22,9 +22,17 @@ const RightContent: React.FC = () => {
     },
   ];
 
-  const changeMainColor = (e: ChangeEvent<HTMLInputElement>) => {
-    setColor(e.target.value);
-  };
+  const changeMainColor = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      setColor(e.target.value);
+    },
+    [setColor]
+  );
+
+  const debouncedChangeMainColor = useMemo(
+    () => debounce(changeMainColor, 500),
+    [changeMainColor]
+  );
 
   return (
     <Space size={20}>
@@ -39,7 +47,7 @@ const RightContent: React.FC = () => {
           type="color"
           className={styles.skin_input}
           defaultValue={primaryColor}
-          onChange={debounce(changeMainColor, 500)}
+          onChange={debouncedChangeMainColor}
         ></Input>
       </div>
       <Dropdown menu={{ items }} placement="bottomRight">
