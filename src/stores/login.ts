@@ -21,15 +21,14 @@ const useLoginStore = create<LoginState>()(
     {
       name: "userInfo",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => {
-        const { password, captcha, ...safeUserInfo } = (state.userInfo ||
-          {}) as Record<string, unknown>;
-        void password;
-        void captcha;
-        return {
-          userInfo: Object.keys(safeUserInfo).length > 0 ? safeUserInfo : null,
-        };
-      },
+      partialize: (state) => ({
+        userInfo: state.userInfo
+          ? {
+              username: state.userInfo.username,
+              role: state.userInfo.role,
+            }
+          : null,
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },

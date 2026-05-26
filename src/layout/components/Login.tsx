@@ -65,10 +65,10 @@ const Login = () => {
   const onFinish = (values: any) => {
     return delay(1000).then(() => {
       message.success("登录成功🎉🎉🎉");
-      const { password, captcha, ...safeUserInfo } = values;
-      void password;
-      void captcha;
-      setUserInfo(safeUserInfo);
+      setUserInfo({
+        username: values.username,
+        role: values.username === "admin" ? "admin" : "user",
+      });
       navigate("/", { replace: true });
     });
   };
