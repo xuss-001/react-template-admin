@@ -1,15 +1,22 @@
 export function debounce<T extends (...args: any[]) => any>(
   fn: T,
   delay: number
-): T {
+): T & { cancel: () => void } {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  return function (this: any, ...args: Parameters<T>) {
+  const debounced = function (this: any, ...args: Parameters<T>) {
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(() => {
       fn.apply(this, args);
       timer = null;
     }, delay);
-  } as T;
+  } as T & { cancel: () => void };
+  debounced.cancel = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  return debounced;
 }
 
 export function throttle<T extends (...args: any[]) => any>(

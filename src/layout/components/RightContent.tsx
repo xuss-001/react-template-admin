@@ -1,4 +1,4 @@
-import React, { ChangeEvent, useCallback, useMemo } from "react";
+import React, { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Avatar, Dropdown, MenuProps, Button, Input, Badge, Space } from "antd";
 import { SkinOutlined, BellOutlined } from "@ant-design/icons";
 import { useLoginStore, useGlobalStore } from "@stores/index";
@@ -8,6 +8,7 @@ import styles from "../index.module.scss";
 const RightContent: React.FC = () => {
   const { setUserInfo } = useLoginStore();
   const { setColor, primaryColor } = useGlobalStore();
+  const [inputColor, setInputColor] = useState(primaryColor);
   const logoutHandle = () => {
     setUserInfo(null);
   };
@@ -22,17 +23,26 @@ const RightContent: React.FC = () => {
     },
   ];
 
-  const changeMainColor = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      setColor(e.target.value);
-    },
+  const debouncedSetColor = useMemo(
+    () => debounce((value: string) => setColor(value), 500),
     [setColor]
   );
 
-  const debouncedChangeMainColor = useMemo(
-    () => debounce(changeMainColor, 500),
-    [changeMainColor]
-  );
+  useEffect(() => {
+    setInputColor(primaryColor);
+  }, [primaryColor]);
+
+  useEffect(() => {
+    return () => {
+      debouncedSetColor.cancel();
+    };
+  }, [debouncedSetColor]);
+
+  const handleColorChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInputColor(value);
+    debouncedSetColor(value);
+  };
 
   return (
     <Space size={20}>
@@ -46,8 +56,8 @@ const RightContent: React.FC = () => {
         <Input
           type="color"
           className={styles.skin_input}
-          defaultValue={primaryColor}
-          onChange={debouncedChangeMainColor}
+          value={inputColor}
+          onChange={handleColorChange}
         ></Input>
       </div>
       <Dropdown menu={{ items }} placement="bottomRight">
