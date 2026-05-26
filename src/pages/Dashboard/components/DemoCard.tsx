@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { StatisticCard } from "@ant-design/pro-components";
 import RcResizeObserver from "rc-resize-observer";
+import { formatCurrency, formatNumber } from "@utils/chartConfig";
 const imgStyle = {
   display: "block",
   width: 42,
@@ -20,7 +21,8 @@ const DemoCard = () => {
         <StatisticCard
           statistic={{
             title: "支付金额",
-            value: 2176,
+            value: 2176.5,
+            formatter: formatCurrency,
             icon: (
               <img
                 style={imgStyle}
@@ -34,6 +36,7 @@ const DemoCard = () => {
           statistic={{
             title: "访客数",
             value: 475,
+            formatter: formatNumber,
             icon: (
               <img
                 style={imgStyle}
@@ -47,6 +50,7 @@ const DemoCard = () => {
           statistic={{
             title: "成功订单数",
             value: 87,
+            formatter: formatNumber,
             icon: (
               <img
                 style={imgStyle}
@@ -60,6 +64,7 @@ const DemoCard = () => {
           statistic={{
             title: "浏览量",
             value: 1754,
+            formatter: formatNumber,
             icon: (
               <img
                 style={imgStyle}

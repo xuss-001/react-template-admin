@@ -26,16 +26,34 @@ export function throttle<T extends (...args: any[]) => any>(
   } as T;
 }
 
-export function deepClone<T>(obj: T): T {
+export function deepClone<T>(obj: T, hash = new WeakMap()): T {
   if (obj === null || typeof obj !== "object") return obj;
   if (obj instanceof Date) return new Date(obj.getTime()) as unknown as T;
   if (obj instanceof RegExp)
     return new RegExp(obj.source, obj.flags) as unknown as T;
-  if (Array.isArray(obj)) return obj.map((item) => deepClone(item)) as T;
+  if (hash.has(obj)) return hash.get(obj);
+  if (obj instanceof Map) {
+    const clonedMap = new Map();
+    hash.set(obj, clonedMap);
+    obj.forEach((value, key) => {
+      clonedMap.set(deepClone(key, hash), deepClone(value, hash));
+    });
+    return clonedMap as unknown as T;
+  }
+  if (obj instanceof Set) {
+    const clonedSet = new Set();
+    hash.set(obj, clonedSet);
+    obj.forEach((value) => {
+      clonedSet.add(deepClone(value, hash));
+    });
+    return clonedSet as unknown as T;
+  }
+  if (Array.isArray(obj)) return obj.map((item) => deepClone(item, hash)) as T;
   const cloned = {} as T;
+  hash.set(obj, cloned);
   for (const key in obj) {
     if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      cloned[key] = deepClone(obj[key]);
+      cloned[key] = deepClone(obj[key], hash);
     }
   }
   return cloned;

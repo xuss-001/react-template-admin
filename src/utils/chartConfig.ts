@@ -26,6 +26,7 @@ export const createAxisConfig = (options?: {
   xAlias?: string;
   yAlias?: string;
   formatY?: boolean;
+  formatYAsCurrency?: boolean;
 }) => ({
   xAxis: {
     label: {
@@ -33,10 +34,17 @@ export const createAxisConfig = (options?: {
       autoRotate: false,
     },
   },
-  yAxis: options?.formatY
+  yAxis: options?.formatYAsCurrency
     ? {
         label: {
-          formatter: (v: string) => formatNumber(v),
+          formatter: (v: number | string) =>
+            formatCurrency(typeof v === "number" ? v : parseFloat(v)),
+        },
+      }
+    : options?.formatY
+    ? {
+        label: {
+          formatter: (v: number | string) => formatNumber(v),
         },
       }
     : {},
